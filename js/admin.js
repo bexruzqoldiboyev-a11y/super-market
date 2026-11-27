@@ -32,13 +32,27 @@ function showPanel() {
 $('#loginForm').onsubmit = e => {
   e.preventDefault();
   const f = new FormData(e.target);
-  if (f.get('login') === ADMIN.login && f.get('password') === ADMIN.password) {
+  const login = String(f.get('login')).trim().toLowerCase();
+  const password = String(f.get('password')).trim();
+  if (login === ADMIN.login && password === ADMIN.password) {
     try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (err) {}
     showPanel();
+  } else if (/[а-яё]/i.test(login + password)) {
+    $('#loginErr').textContent = "Klaviatura rus tilida turibdi — inglizchaga o'tkazing (Alt + Shift)";
   } else {
     $('#loginErr').textContent = "Login yoki parol noto'g'ri";
   }
 };
+// Parolni ko'rsatish / yashirish
+$('#togglePass').onclick = () => {
+  const inp = $('#loginForm').elements.password;
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  $('#togglePass').textContent = inp.type === 'password' ? '👁' : '🙈';
+};
+// Caps Lock yoqilganini ogohlantirish
+$('#loginForm').addEventListener('keyup', e => {
+  if (e.getModifierState) $('#capsWarn').hidden = !e.getModifierState('CapsLock');
+});
 $('#logout').onclick = () => {
   try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
   location.reload();

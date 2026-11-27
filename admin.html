@@ -13,8 +13,14 @@
     <form class="login-box form" id="loginForm">
       <a href="index.html" class="logo"><span class="logo-mark">S</span><span>savat<b>market</b></span></a>
       <h2>Admin panelga kirish</h2>
-      <label>Login<input name="login" required autocomplete="username"></label>
-      <label>Parol<input name="password" type="password" required autocomplete="current-password"></label>
+      <label>Login<input name="login" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>Parol
+        <span class="pass-wrap">
+          <input name="password" type="password" required autocomplete="new-password">
+          <button type="button" id="togglePass" aria-label="Parolni ko'rsatish">👁</button>
+        </span>
+      </label>
+      <p class="err" id="capsWarn" hidden>⚠ Caps Lock yoqilgan</p>
       <p class="err" id="loginErr"></p>
       <button class="btn primary block">Kirish</button>
       <p class="hint">Demo: <code>admin</code> / <code>admin123</code></p>
