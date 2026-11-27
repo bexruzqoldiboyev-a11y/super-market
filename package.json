@@ -1,0 +1,10 @@
+{
+  "name": "savat-market",
+  "version": "1.0.0",
+  "description": "Marketplace + admin panel (o'quv loyihasi)",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}

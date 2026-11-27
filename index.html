@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savat Market — onlayn do'kon</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Yuqori kichik panel -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>📍 Toshkent</span>
+      <span class="hide-sm">Topshirish punktlari</span>
+      <span class="spacer"></span>
+      <span class="hide-sm">Bir kunda bepul yetkazib beramiz</span>
+      <a href="admin.html">Sotuvchi bo'lish / Admin</a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">S</span><span>savat<b>market</b></span></a>
+      <button class="btn-catalog" id="btnCatalog">☰ <span class="hide-sm">Katalog</span></button>
+      <form class="search" id="searchForm">
+        <input type="search" id="searchInput" placeholder="Mahsulotlar va turkumlar izlash">
+        <button type="submit" aria-label="Qidirish">🔍</button>
+      </form>
+      <nav class="header-actions">
+        <button class="h-action" id="btnFav"><span>♡</span><small>Saralangan</small><i class="badge" id="favCount">0</i></button>
+        <button class="h-action" id="btnCart"><span>🛒</span><small>Savat</small><i class="badge" id="cartCount">0</i></button>
+      </nav>
+    </div>
+    <div class="container cats" id="catBar"></div>
+  </header>
+
+  <main class="container">
+    <!-- Banner slayder -->
+    <section class="slider" id="slider">
+      <div class="slides" id="slides"></div>
+      <button class="slide-btn prev" id="prevSlide">‹</button>
+      <button class="slide-btn next" id="nextSlide">›</button>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <div class="toolbar">
+      <h2 id="listTitle">Tavsiyalar</h2>
+      <select id="sortSelect">
+        <option value="popular">Ommabop</option>
+        <option value="cheap">Avval arzonlari</option>
+        <option value="expensive">Avval qimmatlari</option>
+        <option value="rating">Reyting bo'yicha</option>
+        <option value="discount">Chegirma bo'yicha</option>
+      </select>
+    </div>
+    <section class="grid" id="grid"></section>
+    <p class="empty" id="emptyMsg" hidden>Hech narsa topilmadi 😕</p>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><b>Biz haqimizda</b><span>Topshirish punktlari</span><span>Vakansiyalar</span></div>
+      <div><b>Foydalanuvchilarga</b><span>Biz bilan bog'lanish</span><span>Savol-javob</span></div>
+      <div><b>Tadbirkorlarga</b><span><a href="admin.html">Admin panel</a></span><span>Sotuvchi bo'lish</span></div>
+      <div><b>Ilovani yuklab olish</b><span>App Store · Google Play</span></div>
+    </div>
+    <div class="container copy">© 2026 Savat Market — o'quv loyihasi</div>
+  </footer>
+
+  <!-- Katalog paneli -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer left" id="catalogDrawer">
+    <div class="drawer-head"><h3>Katalog</h3><button class="x" data-close>✕</button></div>
+    <ul class="catalog-list" id="catalogList"></ul>
+  </aside>
+
+  <!-- Savat paneli -->
+  <aside class="drawer right" id="cartDrawer">
+    <div class="drawer-head"><h3 id="drawerTitle">Savat</h3><button class="x" data-close>✕</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot" id="cartFoot">
+      <div class="row"><span>Jami:</span><b id="cartTotal">0 so'm</b></div>
+      <button class="btn primary block" id="btnCheckout">Rasmiylashtirish</button>
+    </div>
+  </aside>
+
+  <!-- Mahsulot oynasi -->
+  <div class="modal" id="productModal">
+    <div class="modal-box wide">
+      <button class="x modal-x" data-close>✕</button>
+      <div id="productBody"></div>
+    </div>
+  </div>
+
+  <!-- Buyurtma oynasi -->
+  <div class="modal" id="checkoutModal">
+    <div class="modal-box">
+      <button class="x modal-x" data-close>✕</button>
+      <h3>Buyurtmani rasmiylashtirish</h3>
+      <form id="checkoutForm" class="form">
+        <label>Ism va familiya<input name="name" required placeholder="Ali Valiyev"></label>
+        <label>Telefon raqam<input name="phone" required placeholder="+998 90 123 45 67" pattern="[+0-9 ()-]{9,}"></label>
+        <label>Yetkazish manzili<input name="address" required placeholder="Shahar, ko'cha, uy"></label>
+        <label>To'lov usuli
+          <select name="payment">
+            <option>Naqd pul (qabul qilganda)</option>
+            <option>Karta orqali</option>
+            <option>Muddatli to'lov</option>
+          </select>
+        </label>
+        <div class="row total-row"><span>To'lov uchun:</span><b id="checkoutTotal"></b></div>
+        <button class="btn primary block" type="submit">Buyurtma berish</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
