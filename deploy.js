@@ -17,8 +17,9 @@ const LABELS = {
 };
 
 try {
-  const changes = run('git status --porcelain');
-  if (!changes) {
+  // trim() qilinmaydi: har bir qatorning boshidagi 3 belgi — holat kodi
+  const changes = execSync('git status --porcelain', { cwd: __dirname, encoding: 'utf8' }).replace(/\n+$/, '');
+  if (!changes.trim()) {
     console.log("\n  O'zgarish yo'q — sayt allaqachon yangi.\n");
     process.exit(0);
   }
