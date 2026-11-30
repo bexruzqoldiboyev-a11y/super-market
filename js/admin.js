@@ -27,7 +27,8 @@ function isLogged() {
 function showPanel() {
   $('#loginView').hidden = true;
   $('#panelView').hidden = false;
-  renderAll();
+  $('#stats').innerHTML = '<div class="stat"><span>Mahsulotlar yuklanmoqda...</span><b>⏳</b></div>';
+  Store.ready.then(renderAll);
 }
 $('#loginForm').onsubmit = e => {
   e.preventDefault();
@@ -202,9 +203,12 @@ $('#productForm').onsubmit = e => {
     image: f.image.value.trim()
   };
   if (editingId) {
-    Object.assign(Store.product(editingId), values);
+    const p = Store.product(editingId);
+    // Asosiy rasm almashtirilsa, galereya ham yangilanadi
+    if (values.image !== p.image) values.images = values.image ? [values.image] : [];
+    Object.assign(p, values);
   } else {
-    Store.data.products.unshift({ id: uid('p'), reviews: 0, sold: 0, ...values });
+    Store.data.products.unshift({ id: uid('p'), reviews: 0, sold: 0, images: values.image ? [values.image] : [], ...values });
   }
   if (Store.save()) {
     $('#productModal').classList.remove('open');
@@ -374,11 +378,12 @@ $('#importData').onchange = e => {
     }
   });
 };
-$('#resetData').onclick = () => {
-  if (confirm("Barcha mahsulotlar, buyurtmalar va o'zgarishlar boshlang'ich holatga qaytadi. Davom etilsinmi?")) {
-    Store.reset();
+$('#resetData').onclick = async () => {
+  if (confirm("Barcha mahsulotlar API'dan qayta yuklanadi, buyurtmalar va o'zgarishlar o'chadi. Davom etilsinmi?")) {
+    toast('Yuklanmoqda...');
+    await Store.reset();
     renderAll();
-    toast('Qayta tiklandi');
+    toast(`Qayta tiklandi: ${Store.data.products.length} ta mahsulot`);
   }
 };
 

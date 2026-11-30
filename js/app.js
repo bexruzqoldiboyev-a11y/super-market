@@ -258,11 +258,17 @@ function openProduct(id) {
   if (!p) return;
   const cat = Store.category(p.category);
   const d = discount(p);
+  const gallery = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
+  const reviews = p.reviewList || [];
   $('#productBody').innerHTML = `
     <div class="pd">
-      <div class="pd-img">${productVisual(p)}</div>
+      <div>
+        <div class="pd-img" id="pdMain">${productVisual(p)}</div>
+        ${gallery.length > 1 ? `<div class="pd-thumbs">${gallery.map((src, i) =>
+          `<button class="${i === 0 ? 'active' : ''}" data-src="${esc(src)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      </div>
       <div class="pd-info">
-        <span class="pd-meta">${cat ? esc(cat.icon + ' ' + cat.name) : ''}</span>
+        <span class="pd-meta">${cat ? esc(cat.icon + ' ' + cat.name) : ''}${p.brand ? ' · <b>' + esc(p.brand) + '</b>' : ''}</span>
         <h2>${esc(p.name)}</h2>
         <div class="rating"><b>★</b> ${p.rating || 0} · ${p.reviews || 0} sharh · ${p.sold || 0} ta sotildi</div>
         <div>
@@ -272,12 +278,26 @@ function openProduct(id) {
         <span class="installment">Muddatli to'lov: ${fmt(p.price / 12)} × 12 oy</span>
         <div class="pd-meta">Omborda: ${p.stock > 0 ? p.stock + ' dona' : 'qolmagan'}</div>
         <p class="pd-desc">${esc(p.description || '')}</p>
+        ${p.warranty || p.shipping ? `<ul class="pd-facts">
+          ${p.shipping ? `<li>🚚 ${esc(p.shipping)}</li>` : ''}
+          ${p.warranty ? `<li>🛡️ ${esc(p.warranty)}</li>` : ''}
+        </ul>` : ''}
         <div class="pd-actions">
           <button class="btn primary" id="pdAdd" ${p.stock <= 0 ? 'disabled' : ''}>Savatga qo'shish</button>
           <button class="btn" id="pdFav">${Store.getFav().includes(p.id) ? '♥ Saralangan' : '♡ Saralash'}</button>
         </div>
       </div>
-    </div>`;
+    </div>
+    ${reviews.length ? `<div class="pd-reviews"><h3>Sharhlar (${reviews.length})</h3>
+      ${reviews.map(r => `<div class="review">
+        <div class="review-head"><b>${esc(r.name)}</b><span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+        <small>${new Date(r.date).toLocaleDateString('ru-RU')}</small></div>
+        <p>${esc(r.comment)}</p></div>`).join('')}
+    </div>` : ''}`;
+  document.querySelectorAll('.pd-thumbs button').forEach(b => b.onclick = () => {
+    $('#pdMain').innerHTML = productVisual({ ...p, image: b.dataset.src });
+    document.querySelectorAll('.pd-thumbs button').forEach(x => x.classList.toggle('active', x === b));
+  });
   $('#pdAdd').onclick = () => addToCart(p.id);
   $('#pdFav').onclick = () => { toggleFav(p.id); openProduct(p.id); };
   $('#productModal').classList.add('open');
@@ -326,4 +346,12 @@ function renderAll() {
   updateCounters();
 }
 window.onStoreChange = renderAll; // admin panelda o'zgarish bo'lsa
-renderAll();
+
+$('#grid').innerHTML = Array.from({ length: 10 }, () => '<div class="card skeleton"><div class="card-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('');
+Store.ready.then(() => {
+  renderAll();
+  if (!Store.data.products.length) {
+    $('#emptyMsg').textContent = "Mahsulotlarni yuklab bo'lmadi. Internetni tekshirib, sahifani yangilang.";
+    $('#emptyMsg').hidden = false;
+  }
+});
