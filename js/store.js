@@ -2,6 +2,8 @@
 // Mahsulotlar birinchi marta https://dummyjson.com API'dan olinadi (haqiqiy rasmlar bilan),
 // so'ng brauzer xotirasiga saqlanadi va admin panelda tahrirlanadi.
 const DB_KEY = 'savat_market_db_v2';
+const OLD_DB_KEY = 'savat_market_db_v1'; // eski versiya (16 ta emoji-mahsulot) — undagi admin ma'lumotlari ko'chiriladi
+const OLD_SEED_PRODUCT = /^p([1-9]|1[0-6])$/; // eski versiyadagi namuna mahsulotlar (p1..p16) — ular API bilan almashadi
 const CART_KEY = 'savat_market_cart';
 const FAV_KEY = 'savat_market_fav';
 
@@ -131,11 +133,47 @@ const Store = {
     const saved = readJSON(DB_KEY, null);
     if (saved && Array.isArray(saved.products) && saved.products.length) {
       this.data = saved;
+      // Yangi baza oldinroq yaratilgan bo'lsa ham, eski ma'lumot bir marta qo'shiladi
+      if (!this.data.migratedV1) { this.migrateOld(); this.save(); }
     } else {
       this.data = await buildInitialData();
+      this.migrateOld();
       if (this.data.products.length) this.save();
     }
     return this.data;
+  },
+
+  // Eski bazada admin qo'shgan mahsulotlar, kategoriyalar, bannerlar va buyurtmalarni yangi bazaga o'tkazamiz
+  migrateOld() {
+    this.data.migratedV1 = true;
+    const old = readJSON(OLD_DB_KEY, null);
+    if (!old || !Array.isArray(old.products)) return;
+
+    const custom = old.products.filter(p => !OLD_SEED_PRODUCT.test(p.id) && !this.product(p.id));
+    const oldCats = old.categories || [];
+    custom.forEach(p => {
+      if (!this.category(p.category)) {
+        const cat = oldCats.find(c => c.id === p.category);
+        if (cat) this.data.categories.push(cat);
+      }
+      if (!p.images) p.images = p.image ? [p.image] : [];
+    });
+    this.data.products = [...custom, ...this.data.products];
+
+    // Admin qo'shgan (namuna bo'lmagan) kategoriyalar — bo'sh bo'lsa ham saqlanadi
+    oldCats.filter(c => !/^c[1-8]$/.test(c.id) && !this.category(c.id))
+      .forEach(c => this.data.categories.push(c));
+
+    if (Array.isArray(old.banners) && old.banners.length) {
+      const ids = new Set(this.data.banners.map(b => b.id));
+      old.banners.filter(b => !ids.has(b.id)).forEach(b => this.data.banners.push(b));
+    }
+    if (Array.isArray(old.orders)) {
+      const ids = new Set(this.data.orders.map(o => o.id));
+      const merged = [...this.data.orders, ...old.orders.filter(o => !ids.has(o.id))];
+      this.data.orders = merged.sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+    console.info(`Eski bazadan ko'chirildi: ${custom.length} ta mahsulot, ${this.data.orders.length} ta buyurtma`);
   },
   reload() { this.data = readJSON(DB_KEY, this.data); },
   save() { return writeJSON(DB_KEY, this.data); },
